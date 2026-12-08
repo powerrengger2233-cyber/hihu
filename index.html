@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIR INDO - Whitelist & UCP</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --primary-rgb: 250, 204, 21;
+            --primary-hover-rgb: 234, 179, 8;
+            --primary: rgb(var(--primary-rgb));
+            --primary-hover: rgb(var(--primary-hover-rgb));
+            --primary-alpha: rgba(var(--primary-rgb), 0.6);
+            --primary-transparent: rgba(var(--primary-rgb), 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background: linear-gradient(rgba(10, 10, 10, 0.85), rgba(5, 5, 5, 0.95)), 
+                        url('https://images.unsplash.com/photo-1596727147705-61a532a659bd?q=80&w=1000&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #ffffff;
+        }
+
+        /* --- NAVIGASI --- */
+        .nav-menu {
+            display: flex; gap: 10px; margin-bottom: 30px;
+            background: rgba(18, 18, 18, 0.85); padding: 10px;
+            border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);
+        }
+        .nav-btn {
+            background: transparent; border: none; color: #aaa; padding: 10px 20px;
+            border-radius: 4px; cursor: pointer; font-weight: 600; transition: 0.3s;
+        }
+        .nav-btn.active { background: var(--primary); color: #000; }
+        .nav-btn:hover:not(.active) { color: #fff; background: rgba(255, 255, 255, 0.05); }
+
+        /* --- CONTAINER UTAMA --- */
+        .main-container {
+            width: 100%; max-width: 420px;
+            display: none; flex-direction: column; gap: 20px;
+            position: relative; z-index: 10; animation: fadeIn 0.4s ease;
+        }
+        .main-container.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* HEADER & IP */
+        .header { text-align: center; margin-bottom: 5px; }
+        .header h1 { font-size: 26px; font-weight: 700; letter-spacing: 8px; text-transform: uppercase; margin-bottom: 6px; }
+        .header p { font-size: 11px; color: var(--primary); letter-spacing: 5px; text-transform: uppercase; font-weight: 600; transition: color 0.5s; }
+        .divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--primary-alpha), transparent); margin-top: 15px; transition: background 0.5s; }
+
+        .ip-box {
+            background: rgba(18, 18, 18, 0.85); border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 4px; padding: 14px 16px; display: flex; justify-content: space-between;
+            align-items: center; backdrop-filter: blur(10px);
+        }
+        .ip-label { font-size: 10px; color: #888; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; display: flex; align-items: center; gap: 5px;}
+        .ip-address { font-size: 14px; font-weight: 500; color: #eee; }
+        .ip-status { font-size: 12px; color: #4ade80; display: flex; align-items: center; gap: 5px; font-weight: 500; }
+        
+        /* Tombol Refresh IP Kecil */
+        .btn-refresh-ip {
+            background: none; border: none; color: #888; cursor: pointer; padding: 0; 
+            margin-left: 5px; display: inline-flex; align-items: center; transition: 0.2s;
+        }
+        .btn-refresh-ip:hover { color: var(--primary); transform: rotate(180deg); }
+
+        /* FORM & INPUTS */
+        .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+        .form-group label { font-size: 10px; color: #a0a0a0; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
+        .form-group input {
+            background: rgba(18, 18, 18, 0.85); border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 14px 16px; color: #fff; font-size: 14px; border-radius: 4px; outline: none; transition: 0.3s;
+        }
+        .form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-transparent); }
+        .form-group input::placeholder { color: #555; }
+        .hint { font-size: 10.5px; color: #666; margin-top: 2px; }
+
+        .btn-submit {
+            background: var(--primary); color: #000; border: none; padding: 16px; font-size: 13px;
+            font-weight: 800; letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+            border-radius: 4px; transition: 0.3s; margin-top: 5px; width: 100%;
+        }
+        .btn-submit:hover { background: var(--primary-hover); }
+
+        /* CSS VALIDASI ERROR */
+        input.invalid { border-color: #ff5f6d; box-shadow: none !important; }
+        .error-msg { color: #ff5f6d; font-size: 11px; display: none; }
+        .error-msg.show { display: block; animation: shake 0.3s; }
+
+        /* STATS CARD (UCP) */
+        .stats-card {
+            background: rgba(18, 18, 18, 0.85); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px; padding: 20px; backdrop-filter: blur(10px);
+        }
+        .stats-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 15px; margin-bottom: 15px; }
+        .stats-name { font-size: 18px; font-weight: 700; color: var(--primary); }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .stat-item { background: rgba(0, 0, 0, 0.3); padding: 12px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.05); }
+        .stat-label { font-size: 10px; color: #888; text-transform: uppercase; margin-bottom: 5px; }
+        .stat-value { font-size: 16px; font-weight: bold; color: #fff; }
+
+        /* BADGE STATUS */
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+        .badge.pending { background: rgba(250, 204, 21, 0.2); color: #facc15; }
+        .badge.approved { background: rgba(74, 222, 128, 0.2); color: #4ade80; }
+        .badge.rejected { background: rgba(255, 95, 109, 0.2); color: #ff5f6d; }
+
+        /* ADMIN TABLE */
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 12px; background: rgba(18,18,18,0.85); border-radius: 8px; overflow: hidden; }
+        .admin-table th, .admin-table td { padding: 12px 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .admin-table th { background: rgba(0,0,0,0.5); color: #888; font-weight: 600; }
+        .admin-table td { color: #ccc; }
+        .btn-action { padding: 5px 10px; border-radius: 4px; border: none; cursor: pointer; font-weight: bold; font-size: 11px; margin-right: 5px; }
+        .btn-approve { background: #4ade80; color: #000; }
+        .btn-reject { background: #ff5f6d; color: #fff; }
+
+        /* TEXTDRAW NOTIF */
+        .samp-textdraw {
+            position: fixed; top: 20%; left: 50%; transform: translateX(-50%) scale(0.9);
+            background: rgba(0, 0, 0, 0.9); border: 2px solid #fff; border-radius: 3px;
+            padding: 20px 40px; text-align: center; z-index: 9999; opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .samp-textdraw.show { opacity: 1; visibility: visible; transform: translateX(-50%) scale(1); }
+        .td-title { font-family: Arial; font-size: 22px; font-weight: bold; color: var(--primary); margin-bottom: 12px; text-shadow: 1px 1px 2px #000; }
+        .td-text { font-family: Arial; font-size: 14px; color: #fff; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+    <div id="tdNotif" class="samp-textdraw">
+        <div class="td-title" id="td-title">PESAN SISTEM</div>
+        <div class="td-text" id="td-text">-</div>
+    </div>
+
+    <div class="nav-menu">
+        <button class="nav-btn active" onclick="switchTab('register')">Daftar WL</button>
+        <button class="nav-btn" onclick="switchTab('player')">Cek Stats</button>
+        <button class="nav-btn" onclick="switchTab('admin')">Admin Panel</button>
+    </div>
+
+    <!-- ================= VIEW: FORM DAFTAR ================= -->
+    <div id="view-register" class="main-container active">
+        <div class="header">
+            <h1>AIR INDO</h1>
+            <p>ROLEPLAY WHITELIST</p>
+            <div class="divider"></div>
+        </div>
+
+        <div class="ip-box">
+            <div>
+                <div class="ip-label">
+                    IP ADDRESS 
+                    <!-- Tombol refresh manual jika IP gagal detek -->
+                    <button class="btn-refresh-ip" onclick="detectIP()" title="Refresh IP">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+                    </button>
+                </div>
+                <div class="ip-address" id="ip-display">Memuat IP...</div>
+            </div>
+            <div class="ip-status" id="ip-status-box">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                <span id="ip-status-text">Aman</span>
+            </div>
+        </div>
+
+        <div id="form-container">
+            <form id="wlForm" onsubmit="return handleSubmit(event)">
+                <div class="form-group">
+                    <label>NAMA IC</label>
+                    <input type="text" id="nama_ic" placeholder="Nama_Kamu" required autocomplete="off">
+                    <div class="error-msg" id="error_nama">Format salah! Wajib pakai huruf kapital di awal dan garis bawah.</div>
+                </div>
+                <div class="form-group">
+                    <label>USERNAME DISCORD</label>
+                    <input type="text" id="discord" placeholder="username_kamu" required autocomplete="off">
+                </div>
+                <button type="submit" class="btn-submit" id="btnSubmit">DAFTAR SEKARANG</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= VIEW: PLAYER STATS ================= -->
+    <div id="view-player" class="main-container">
+        <div class="header">
+            <h1>PLAYER PANEL</h1>
+            <p>CEK STATUS & STATS</p>
+            <div class="divider"></div>
+        </div>
+
+        <div class="form-group">
+            <label>MASUKKAN NAMA IC</label>
+            <input type="text" id="search_name" placeholder="Nama_Kamu">
+            <button class="btn-submit" onclick="checkPlayerStats()">CEK KARAKTER</button>
+        </div>
+
+        <div id="player-result" style="display: none;"></div>
+    </div>
+
+    <!-- ================= VIEW: ADMIN PANEL ================= -->
+    <div id="view-admin" class="main-container" style="max-width: 800px;">
+        <div class="header">
+            <h1>ADMIN PANEL</h1>
+            <p>MANAJEMEN WHITELIST</p>
+            <div class="divider"></div>
+        </div>
+
+        <div id="admin-login" class="form-group">
+            <label>PASSWORD ADMIN</label>
+            <input type="password" id="admin_pass" placeholder="Masukkan password...">
+            <button class="btn-submit" onclick="loginAdmin()">LOGIN</button>
+            <div class="hint">(Password default: admin123)</div>
+        </div>
+
+        <div id="admin-content" style="display: none; overflow-x: auto;">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Nama IC / IP</th>
+                        <th>Discord</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. AUTO GANTI WARNA
+           ========================================================= */
+        const colorPalette = [
+            { r: 250, g: 204, b: 21 }, { r: 34, g: 211, b: 238 }, 
+            { r: 236, g: 72, b: 153 }, { r: 168, g: 85, b: 247 }, 
+            { r: 34, g: 197, b: 94 },  { r: 249, g: 115, b: 22 }
+        ];
+        let colorIdx = 0;
+        setInterval(() => {
+            const c = colorPalette[colorIdx];
+            const hover = { r: Math.max(0, c.r-30), g: Math.max(0, c.g-30), b: Math.max(0, c.b-30) };
+            document.documentElement.style.setProperty('--primary-rgb', `${c.r}, ${c.g}, ${c.b}`);
+            document.documentElement.style.setProperty('--primary-hover-rgb', `${hover.r}, ${hover.g}, ${hover.b}`);
+            colorIdx = (colorIdx + 1) % colorPalette.length;
+        }, 3000);
+
+        /* =========================================================
+           2. SISTEM DATABASE SIMULASI
+           ========================================================= */
+        if (!localStorage.getItem('airindo_db')) {
+            localStorage.setItem('airindo_db', JSON.stringify([]));
+        }
+        const getDB = () => JSON.parse(localStorage.getItem('airindo_db'));
+        const saveDB = (data) => localStorage.setItem('airindo_db', JSON.stringify(data));
+        let currentIp = "Belum terdeteksi";
+
+        /* =========================================================
+           3. DETEKSI IP MULTI-API (ANTI GAGAL)
+           ========================================================= */
+        async function detectIP() {
+            const ipDisplay = document.getElementById('ip-display');
+            ipDisplay.innerText = "Mendeteksi...";
+
+            // Daftar API cadangan (jika satu diblokir, coba yang lain)
+            const apis = [
+                'https://api.ipify.org?format=json',
+                'https://ipapi.co/json/',
+                'https://api.my-ip.io/ip.json',
+                'https://ipinfo.io/json'
+            ];
+
+            for (let url of apis) {
+                try {
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    
+                    // Ambil IP dari berbagai format response API
+                    let ip = data.ip || data.query || data.ipAddress;
+                    
+                    if (ip && ip !== "undefined") {
+                        currentIp = ip;
+                        ipDisplay.innerText = currentIp;
+                        
+                        // Cek apakah IP ini sudah pernah daftar di localStorage
+                        const db = getDB();
+                        if(db.find(p => p.ip === currentIp)) {
+                            document.getElementById('ip-status-box').style.color = "#ff5f6d";
+                            document.getElementById('ip-status-text').innerText = "Terdaftar";
+                        } else {
+                            document.getElementById('ip-status-box').style.color = "#4ade80";
+                            document.getElementById('ip-status-text').innerText = "Aman";
+                        }
+                        return; // Berhenti jika sudah dapat IP
+                    }
+                } catch (err) {
+                    console.warn("API IP Gagal:", url);
+                }
+            }
+
+            // Jika semua API gagal
+            ipDisplay.innerText = "Gagal Mendeteksi";
+            document.getElementById('ip-status-box').style.color = "#ff5f6d";
+            document.getElementById('ip-status-text').innerText = "Error";
+            showNotif("ERROR IP", "Gagal mendeteksi IP. Matikan Adblock/VPN lalu klik icon refresh di samping tulisan IP.");
+        }
+
+        // Panggil fungsi deteksi IP saat halaman dimuat
+        document.addEventListener("DOMContentLoaded", detectIP);
+
+        /* =========================================================
+           4. NAVIGASI TAB
+           ========================================================= */
+        function switchTab(tabName) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.main-container').forEach(div => div.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`view-${tabName}`).classList.add('active');
+
+            if (tabName === 'admin') renderAdminTable();
+            if (tabName === 'register') detectIP(); // Refresh status IP jika balik ke tab daftar
+        }
+
+        /* =========================================================
+           5. LOGIKA FORM DAFTAR
+           ========================================================= */
+        const namaInput = document.getElementById('nama_ic');
+        
+        namaInput.addEventListener('input', function() {
+            const regex = /^[A-Z][a-zA-Z]*_[A-Z][a-zA-Z]*$/;
+            if (this.value && !regex.test(this.value)) {
+                this.classList.add('invalid');
+                document.getElementById('error_nama').classList.add('show');
+            } else {
+                this.classList.remove('invalid');
+                document.getElementById('error_nama').classList.remove('show');
+            }
+        });
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            if (currentIp === "Gagal Mendeteksi" || currentIp === "Belum terdeteksi") {
+                showNotif("GAGAL", "IP Address tidak terdeteksi. Silakan refresh halaman atau matikan VPN.");
+                return;
+            }
+
+            const nama = namaInput.value.trim();
+            const discord = document.getElementById('discord').value.trim();
+            const regex = /^[A-Z][a-zA-Z]*_[A-Z][a-zA-Z]*$/;
+
+            if (!regex.test(nama)) {
+                namaInput.classList.add('invalid');
+                document.getElementById('error_nama').classList.add('show');
+                return;
+            }
+
+            let db = getDB();
+            
+            const isExist = db.find(p => p.name.toLowerCase() === nama.toLowerCase() || p.ip === currentIp);
+            if (isExist) {
+                showNotif("DAFTAR GAGAL", "Nama IC atau IP Address Anda sudah terdaftar!");
+                return;
+            }
+
+            db.push({
+                name: nama,
+                discord: discord,
+                ip: currentIp,
+                status: 'pending',
+                stats: null
+            });
+            saveDB(db);
+
+            showNotif("PENDAFTARAN SUKSES", `Nama IC: ${nama}<br>Status: Menunggu Review Admin`);
+            document.getElementById('wlForm').reset();
+            detectIP(); // Update status IP jadi "Terdaftar" (Merah)
+        }
+
+        /* =========================================================
+           6. LOGIKA PLAYER PANEL
+           ========================================================= */
+        function checkPlayerStats() {
+            const search = document.getElementById('search_name').value.trim().toLowerCase();
+            const resultDiv = document.getElementById('player-result');
+            const db = getDB();
+
+            const player = db.find(p => p.name.toLowerCase() === search);
+
+            if (!player) {
+                showNotif("TIDAK DITEMUKAN", "Nama karakter tidak ada di database.");
+                resultDiv.style.display = 'none';
+                return;
+            }
+
+            let statsHtml = "";
+            if (player.status === 'approved') {
+                const s = player.stats;
+                statsHtml = `
+                    <div class="stats-grid">
+                        <div class="stat-item"><div class="stat-label">Level</div><div class="stat-value">${s.level}</div></div>
+                        <div class="stat-item"><div class="stat-label">Uang ($)</div><div class="stat-value">${s.money}</div></div>
+                        <div class="stat-item"><div class="stat-label">Kills</div><div class="stat-value">${s.kills}</div></div>
+                        <div class="stat-item"><div class="stat-label">Deaths</div><div class="stat-value">${s.deaths}</div></div>
+                        <div class="stat-item" style="grid-column: span 2;"><div class="stat-label">Waktu Bermain</div><div class="stat-value">${s.playtime} Jam</div></div>
+                    </div>
+                `;
+            } else {
+                statsHtml = `<p style="text-align:center; color:#888; font-size:12px;">Stats belum tersedia. Karakter belum di-approve oleh admin.</p>`;
+            }
+
+            let badgeClass = player.status === 'approved' ? 'approved' : (player.status === 'rejected' ? 'rejected' : 'pending');
+            
+            resultDiv.innerHTML = `
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <div>
+                            <div class="stats-name">${player.name}</div>
+                            <div style="font-size:11px; color:#888;">Discord: ${player.discord}</div>
+                        </div>
+                        <div class="badge ${badgeClass}">${player.status}</div>
+                    </div>
+                    ${statsHtml}
+                </div>
+            `;
+            resultDiv.style.display = 'block';
+        }
+
+        /* =========================================================
+           7. LOGIKA ADMIN PANEL
+           ========================================================= */
+        function loginAdmin() {
+            const pass = document.getElementById('admin_pass').value;
+            if (pass === 'admin123') {
+                document.getElementById('admin-login').style.display = 'none';
+                document.getElementById('admin-content').style.display = 'block';
+                renderAdminTable();
+            } else {
+                showNotif("AKSES DITOLAK", "Password Admin Salah!");
+            }
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-tbody');
+            const db = getDB();
+            tbody.innerHTML = "";
+
+            if (db.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Belum ada pendaftar</td></tr>`;
+                return;
+            }
+
+            db.forEach((p, index) => {
+                let actionBtn = "";
+                if (p.status === 'pending') {
+                    actionBtn = `
+                        <button class="btn-action btn-approve" onclick="updateStatus(${index}, 'approved')">Approve</button>
+                        <button class="btn-action btn-reject" onclick="updateStatus(${index}, 'rejected')">Reject</button>
+                    `;
+                } else {
+                    actionBtn = `<span style="font-size:10px; color:#555;">Selesai</span>`;
+                }
+
+                let badgeClass = p.status === 'approved' ? 'approved' : (p.status === 'rejected' ? 'rejected' : 'pending');
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${p.name}</b><br><span style="font-size:10px;color:#666">IP: ${p.ip}</span></td>
+                        <td>${p.discord}</td>
+                        <td><span class="badge ${badgeClass}">${p.status}</span></td>
+                        <td>${actionBtn}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateStatus(index, newStatus) {
+            let db = getDB();
+            db[index].status = newStatus;
+
+            if (newStatus === 'approved' && !db[index].stats) {
+                db[index].stats = {
+                    level: Math.floor(Math.random() * 50) + 1,
+                    money: Math.floor(Math.random() * 90000) + 10000,
+                    kills: Math.floor(Math.random() * 100),
+                    deaths: Math.floor(Math.random() * 80),
+                    playtime: Math.floor(Math.random() * 500) + 10
+                };
+            }
+
+            saveDB(db);
+            renderAdminTable();
+            showNotif("STATUS DIUBAH", `Karakter <b>${db[index].name}</b> telah di-${newStatus}.`);
+        }
+
+        /* =========================================================
+           8. NOTIFIKASI
+           ========================================================= */
+        function showNotif(title, text) {
+            const td = document.getElementById('tdNotif');
+            document.getElementById('td-title').innerHTML = title;
+            document.getElementById('td-text').innerHTML = text;
+            td.classList.add('show');
+            setTimeout(() => td.classList.remove('show'), 3500);
+        }
+    </script>
+</body>
+</html>
