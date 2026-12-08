@@ -1,0 +1,8 @@
+{
+  "name": "airindo-wl",
+  "version": "1.0.0",
+  "description": "Whitelist System SA-MP",
+  "engines": {
+    "node": "18.x"
+  }
+}
