@@ -19,13 +19,12 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease; }
 
         body {
-            /* Background akan diatur via Javascript jika ada kustom wallpaper */
             background: linear-gradient(rgba(10, 10, 10, 0.85), rgba(5, 5, 5, 0.95)), url('https://images.unsplash.com/photo-1596727147705-61a532a659bd?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed;
             background-size: cover; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; color: #ffffff;
         }
 
         .app-wrapper { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; }
-        .nav-menu { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(18, 18, 18, 0.85); padding: 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); }
+        .nav-menu { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(18, 18, 18, 0.85); padding: 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); position: relative; z-index: 100; }
         .nav-btn { background: transparent; border: none; color: #aaa; padding: 10px 25px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 14px; }
         .nav-btn.active { background: var(--primary); color: #000; }
         
@@ -71,7 +70,6 @@
         .btn-approve { background: #4ade80; color: #000; }
         .btn-reject { background: #ff5f6d; color: #fff; }
         .btn-delete { background: #444; color: #fff; border: 1px solid #ff5f6d; }
-        .btn-owner { background: #3b82f6; color: #fff; }
 
         .badge { padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
         .badge.approved { background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); }
@@ -110,11 +108,13 @@
 
     <div class="app-wrapper">
         
+        <!-- TOMBOL NAVIGASI -->
         <div class="nav-menu" id="main-nav">
-            <button class="nav-btn active" id="nav-register" onclick="switchTab('register')">Daftar WL</button>
-            <button class="nav-btn" id="nav-admin" onclick="switchTab('admin')">Admin Panel</button>
+            <button type="button" class="nav-btn active" id="nav-register" onclick="switchTab('register')">Daftar WL</button>
+            <button type="button" class="nav-btn" id="nav-admin" onclick="switchTab('admin')">Admin Panel</button>
         </div>
 
+        <!-- VIEW: DAFTAR -->
         <div id="view-register" class="main-container active">
             <div class="header">
                 <h1 id="site-name-header">AIR INDO</h1>
@@ -127,11 +127,203 @@
                     <div>
                         <div class="ip-label">
                             IP ADDRESS 
-                            <button class="btn-refresh-ip" onclick="detectIP()" title="Refresh IP">
+                            <button type="button" class="btn-refresh-ip" onclick="detectIP()" title="Refresh IP">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
                             </button>
                         </div>
                         <div class="ip-address" id="ip-display">Memuat IP...</div>
+                    </div>
+                    <div class="ip-status" id="ip-status-box">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        <span id="ip-status-text">Aman</span>
+                    </div>
+                </div>
+
+                <div class="form-box">
+                    <form id="wlForm" onsubmit="return handleRegister(event)">
+                        <div class="form-group">
+                            <label>NAMA IC</label>
+                            <input type="text" id="nama_ic" placeholder="Nama_Kamu" required autocomplete="off">
+                            <div class="error-msg" id="error_nama">Format salah! Wajib pakai huruf kapital di awal dan garis bawah.</div>
+                        </div>
+                        <div class="form-group">
+                            <label>USERNAME DISCORD</label>
+                            <input type="text" id="discord" placeholder="username_kamu" required autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn-submit" id="btnSubmit">DAFTAR SEKARANG</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: ADMIN -->
+        <div id="view-admin" class="main-container">
+            <div class="header">
+                <h1 id="site-name-admin">ADMIN PANEL</h1>
+                <p>MANAJEMEN WHITELIST</p>
+                <div class="divider"></div>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <div id="admin-login" class="form-box" style="max-width: 400px; margin: 0 auto; width: 100%;">
+                <form onsubmit="event.preventDefault(); loginAdmin();">
+                    <div class="form-group">
+                        <label>USERNAME ADMIN</label>
+                        <input type="text" id="admin_user" placeholder="Masukkan username..." required>
+                    </div>
+                    <div class="form-group">
+                        <label>PASSWORD ADMIN</label>
+                        <input type="password" id="admin_pass" placeholder="Masukkan password..." required>
+                    </div>
+                    <button type="submit" class="btn-submit">LOGIN ADMIN</button>
+                </form>
+            </div>
+
+            <!-- KONTEN ADMIN (Tampil setelah login) -->
+            <div id="admin-content" style="display: none; width: 100%; overflow-x: auto;">
+                
+                <!-- PENGATURAN FOUNDER & OWNER -->
+                <div id="founder-settings" class="settings-box" style="display: none;">
+                    <h3>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+                        PENGATURAN WEBSITE
+                    </h3>
+                    
+                    <div class="settings-grid">
+                        <div>
+                            <label style="font-size:11px; color:#aaa;">NAMA WEB</label>
+                            <div class="settings-action">
+                                <input type="text" id="input_site_name" placeholder="Nama Web Baru...">
+                                <button type="button" onclick="saveSiteName()">Simpan</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label style="font-size:11px; color:#aaa;">WALLPAPER (GALERI)</label>
+                            <div class="settings-action">
+                                <input type="file" id="input_wallpaper" accept="image/*" onchange="uploadWallpaper(event)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MANAJEMEN ADMIN (KHUSUS OWNER) -->
+                <div id="owner-panel" class="settings-box" style="display: none; border-color: #f59e0b; background: rgba(245, 158, 11, 0.1);">
+                    <h3 style="color: #fbbf24;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        MANAJEMEN ADMIN (OWNER)
+                    </h3>
+                    
+                    <div class="settings-action" style="margin-bottom: 15px;">
+                        <input type="text" id="new_admin_user" placeholder="Username Baru...">
+                        <input type="password" id="new_admin_pass" placeholder="Password Baru...">
+                        <select id="new_admin_role">
+                            <option value="admin">Admin</option>
+                            <option value="founder">Founder</option>
+                        </select>
+                        <button type="button" onclick="addNewAdmin()" style="background: #f59e0b;">Tambah</button>
+                    </div>
+
+                    <table class="admin-table" style="background: rgba(0,0,0,0.3);">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-list-tbody"></tbody>
+                    </table>
+                </div>
+
+                <!-- TABEL PENDAFTAR WL -->
+                <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <p style="font-size: 13px; color: #aaa;">Total Pendaftar (di browser ini): <b id="total-pendaftar" style="color: var(--primary);">0</b></p>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Nama IC / IP</th>
+                            <th>Discord</th>
+                            <th>Status</th>
+                            <th style="text-align: center;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-tbody"></tbody>
+                </table>
+                <button type="button" class="btn-submit" onclick="logoutAdmin()" style="background: transparent; border: 1px solid #ff5f6d; color: #ff5f6d; margin-top: 20px;">LOGOUT ADMIN</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           KONFIGURASI & DATABASE
+           ========================================================= */
+        let adminList = JSON.parse(localStorage.getItem('airindo_admins'));
+        if (!adminList) {
+            adminList = [
+                { user: "admin", pass: "WL YIZZIB", role: "admin" },
+                { user: "reyxone", pass: "WL YIZZIB", role: "founder" },
+                { user: "yizzib", pass: "WL YIZZIB", role: "owner" }
+            ];
+            localStorage.setItem('airindo_admins', JSON.stringify(adminList));
+        }
+
+        if (!localStorage.getItem('airindo_db')) localStorage.setItem('airindo_db', JSON.stringify([]));
+        const getDB = () => JSON.parse(localStorage.getItem('airindo_db')) || [];
+        const saveDB = (data) => localStorage.setItem('airindo_db', JSON.stringify(data));
+
+        let currentIp = "127.0.0.1";
+
+        /* =========================================================
+           1. LOAD SETTINGS
+           ========================================================= */
+        function loadSettings() {
+            const savedName = localStorage.getItem('airindo_site_name') || 'AIR INDO';
+            document.getElementById('site-name-header').innerText = savedName;
+            document.getElementById('site-name-admin').innerText = savedName + ' PANEL';
+            document.title = savedName + ' - Whitelist';
+
+            const savedWallpaper = localStorage.getItem('airindo_wallpaper');
+            if (savedWallpaper) {
+                document.body.style.backgroundImage = `linear-gradient(rgba(10, 10, 10, 0.85), rgba(5, 5, 5, 0.95)), url('${savedWallpaper}')`;
+            }
+        }
+
+        function saveSiteName() {
+            const newName = document.getElementById('input_site_name').value.trim();
+            if(!newName) return showNotif("GAGAL", "Nama web tidak boleh kosong!");
+            localStorage.setItem('airindo_site_name', newName);
+            loadSettings();
+            showNotif("SUKSES", "Nama web berhasil diubah!");
+        }
+
+        function uploadWallpaper(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) return showNotif("GAGAL", "Ukuran gambar maksimal 2MB.");
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    localStorage.setItem('airindo_wallpaper', e.target.result);
+                    loadSettings();
+                    showNotif("SUKSES", "Wallpaper berhasil diubah!");
+                } catch(err) {
+                    showNotif("GAGAL", "Penyimpanan penuh, gunakan gambar lebih kecil.");
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /* =========================================================
+           2. DETEKSI IP (ANTI GAGAL)
+           ========================================================= */
+        async function detectIP() {
+            const ipDisplay = document.getElementById('ip-display');
+            const ipStatusText = document.getElementById('ip-status-text');
+            const ipStatusBox = document.getElementById('ip-stat">Memuat IP...</div>
                     </div>
                     <div class="ip-status" id="ip-status-box">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
