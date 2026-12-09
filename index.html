@@ -23,14 +23,16 @@
             background-size: cover; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; color: #ffffff;
         }
 
-        .app-wrapper { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; }
-        .nav-menu { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(18, 18, 18, 0.85); padding: 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); position: relative; z-index: 100; }
+        .app-wrapper { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 10; }
+        
+        /* NAVIGASI */
+        .nav-menu { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(18, 18, 18, 0.95); padding: 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); position: relative; z-index: 999; }
         .nav-btn { background: transparent; border: none; color: #aaa; padding: 10px 25px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 14px; }
         .nav-btn.active { background: var(--primary); color: #000; }
+        .nav-btn:hover:not(.active) { color: #fff; background: rgba(255, 255, 255, 0.1); }
         
-        .main-container { width: 100%; display: none; flex-direction: column; gap: 30px; position: relative; z-index: 10; animation: fadeIn 0.4s ease; }
+        .main-container { width: 100%; display: none; flex-direction: column; gap: 30px; position: relative; z-index: 10; }
         .main-container.active { display: flex; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
         .grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
         .header { text-align: center; margin-bottom: 10px; width: 100%; }
@@ -38,30 +40,29 @@
         .header p { font-size: 12px; color: var(--primary); letter-spacing: 6px; text-transform: uppercase; font-weight: 600; }
         .divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--primary-alpha), transparent); margin-top: 20px; }
 
-        .ip-box { background: rgba(18, 18, 18, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 20px; display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .ip-box { background: rgba(18, 18, 18, 0.95); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
         .ip-label { font-size: 11px; color: #888; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 5px;}
         .ip-address { font-size: 18px; font-weight: 600; color: #eee; }
         .ip-status { font-size: 13px; color: #4ade80; display: flex; align-items: center; gap: 6px; font-weight: 600; }
         .btn-refresh-ip { background: none; border: none; color: #888; cursor: pointer; padding: 0; margin-left: 8px; display: inline-flex; align-items: center; }
         .btn-refresh-ip:hover { color: var(--primary); transform: rotate(180deg); }
 
-        .form-box { background: rgba(18, 18, 18, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 25px; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .form-box { background: rgba(18, 18, 18, 0.95); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 25px; }
         .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
         .form-group label { font-size: 11px; color: #a0a0a0; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
-        .form-group input, .form-group select { background: rgba(10, 10, 10, 0.8); border: 1px solid rgba(255, 255, 255, 0.1); padding: 15px; color: #fff; font-size: 15px; border-radius: 6px; outline: none; width: 100%; }
-        .form-group input:focus, .form-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-transparent); background: rgba(0,0,0,0.9); }
-        .form-group input::placeholder { color: #555; }
+        .form-group input, .form-group select { background: rgba(10, 10, 10, 0.9); border: 1px solid rgba(255, 255, 255, 0.15); padding: 15px; color: #fff; font-size: 15px; border-radius: 6px; outline: none; width: 100%; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
         .form-group input[type="file"] { padding: 10px; }
 
         .btn-submit { background: var(--primary); color: #000; border: none; padding: 16px; font-size: 14px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; border-radius: 6px; width: 100%; }
         .btn-submit:hover { background: var(--primary-hover); }
-        .btn-submit:disabled { background: #444; color: #888; cursor: not-allowed; transform: none; }
+        .btn-submit:disabled { background: #444; color: #888; cursor: not-allowed; }
 
-        input.invalid { border-color: #ff5f6d !important; box-shadow: none !important; }
+        input.invalid { border-color: #ff5f6d !important; }
         .error-msg { color: #ff5f6d; font-size: 12px; display: none; margin-top: 2px; }
-        .error-msg.show { display: block; animation: shake 0.3s; }
+        .error-msg.show { display: block; }
 
-        .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; background: rgba(18,18,18,0.85); border-radius: 8px; overflow: hidden; margin-bottom: 15px; }
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; background: rgba(18,18,18,0.95); border-radius: 8px; overflow: hidden; margin-bottom: 15px; }
         .admin-table th, .admin-table td { padding: 15px 20px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
         .admin-table th { background: rgba(0,0,0,0.6); color: #888; font-weight: 600; text-transform: uppercase; font-size: 11px; }
         .admin-table td { color: #ccc; }
@@ -76,25 +77,25 @@
         .badge.rejected { background: rgba(255, 95, 109, 0.15); color: #ff5f6d; border: 1px solid rgba(255, 95, 109, 0.3); }
 
         .settings-box { background: rgba(59, 130, 246, 0.1); border: 1px solid #3b82f6; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
-        .settings-box h3 { color: #60a5fa; font-size: 14px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .settings-box h3 { color: #60a5fa; font-size: 14px; margin-bottom: 15px; }
         .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .settings-action { display: flex; gap: 10px; margin-top: 10px; }
         .settings-action input, .settings-action select { flex: 1; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); padding: 10px 15px; color: #fff; border-radius: 4px; outline: none; }
         .settings-action button { background: #3b82f6; color: #fff; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer; }
-        .settings-action button:hover { background: #2563eb; }
+        
+        /* INPUT COLOR PICKER */
+        input[type="color"] { width: 100%; height: 45px; padding: 0; border: none; border-radius: 4px; cursor: pointer; background: transparent; }
 
-        .samp-textdraw { position: fixed; top: 20%; left: 50%; transform: translateX(-50%) scale(0.9); background: rgba(0, 0, 0, 0.95); border: 2px solid #fff; border-radius: 4px; padding: 25px 50px; text-align: center; z-index: 9999; opacity: 0; visibility: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
-        .samp-textdraw.show { opacity: 1; visibility: visible; transform: translateX(-50%) scale(1); }
-        .td-title { font-family: Arial; font-size: 26px; font-weight: bold; color: var(--primary); margin-bottom: 15px; text-shadow: 1px 1px 2px #000; }
+        .samp-textdraw { position: fixed; top: 20%; left: 50%; transform: translateX(-50%) scale(0.9); background: rgba(0, 0, 0, 0.95); border: 2px solid #fff; border-radius: 4px; padding: 25px 50px; text-align: center; z-index: 9999; opacity: 0; visibility: hidden; pointer-events: none; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+        .samp-textdraw.show { opacity: 1; visibility: visible; transform: translateX(-50%) scale(1); pointer-events: auto; }
+        .td-title { font-family: Arial; font-size: 26px; font-weight: bold; color: var(--primary); margin-bottom: 15px; }
         .td-text { font-family: Arial; font-size: 16px; color: #fff; line-height: 1.6; }
 
         @media (max-width: 768px) {
             .grid-layout, .settings-grid { grid-template-columns: 1fr; }
             .header h1 { font-size: 24px; letter-spacing: 5px; }
-            .header p { font-size: 10px; letter-spacing: 3px; }
             body { padding: 20px 10px; }
             .nav-menu { flex-wrap: wrap; justify-content: center; }
-            .nav-btn { padding: 8px 15px; font-size: 12px; }
             .settings-action { flex-direction: column; }
         }
     </style>
@@ -108,13 +109,11 @@
 
     <div class="app-wrapper">
         
-        <!-- TOMBOL NAVIGASI -->
-        <div class="nav-menu" id="main-nav">
+        <div class="nav-menu">
             <button type="button" class="nav-btn active" id="nav-register" onclick="switchTab('register')">Daftar WL</button>
             <button type="button" class="nav-btn" id="nav-admin" onclick="switchTab('admin')">Admin Panel</button>
         </div>
 
-        <!-- VIEW: DAFTAR -->
         <div id="view-register" class="main-container active">
             <div class="header">
                 <h1 id="site-name-header">AIR INDO</h1>
@@ -127,11 +126,215 @@
                     <div>
                         <div class="ip-label">
                             IP ADDRESS 
-                            <button type="button" class="btn-refresh-ip" onclick="detectIP()" title="Refresh IP">
+                            <button type="button" class="btn-refresh-ip" onclick="detectIP()">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
                             </button>
                         </div>
                         <div class="ip-address" id="ip-display">Memuat IP...</div>
+                    </div>
+                    <div class="ip-status" id="ip-status-box">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        <span id="ip-status-text">Aman</span>
+                    </div>
+                </div>
+
+                <div class="form-box">
+                    <form id="wlForm" onsubmit="return handleRegister(event)">
+                        <div class="form-group">
+                            <label>NAMA IC</label>
+                            <input type="text" id="nama_ic" placeholder="Nama_Kamu" required autocomplete="off">
+                            <div class="error-msg" id="error_nama">Format salah! Wajib pakai huruf kapital di awal dan garis bawah.</div>
+                        </div>
+                        <div class="form-group">
+                            <label>USERNAME DISCORD</label>
+                            <input type="text" id="discord" placeholder="username_kamu" required autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn-submit" id="btnSubmit">DAFTAR SEKARANG</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-admin" class="main-container">
+            <div class="header">
+                <h1 id="site-name-admin">ADMIN PANEL</h1>
+                <p>MANAJEMEN WHITELIST</p>
+                <div class="divider"></div>
+            </div>
+
+            <div id="admin-login" class="form-box" style="max-width: 400px; margin: 0 auto; width: 100%;">
+                <form onsubmit="event.preventDefault(); loginAdmin();">
+                    <div class="form-group">
+                        <label>USERNAME ADMIN</label>
+                        <input type="text" id="admin_user" placeholder="Masukkan username..." required>
+                    </div>
+                    <div class="form-group">
+                        <label>PASSWORD ADMIN</label>
+                        <input type="password" id="admin_pass" placeholder="Masukkan password..." required>
+                    </div>
+                    <button type="submit" class="btn-submit">LOGIN ADMIN</button>
+                </form>
+            </div>
+
+            <div id="admin-content" style="display: none; width: 100%;">
+                
+                <div id="founder-settings" class="settings-box" style="display: none;">
+                    <h3>PENGATURAN WEBSITE (Founder & Owner)</h3>
+                    <div class="settings-grid">
+                        <div>
+                            <label style="font-size:11px; color:#aaa;">NAMA WEB</label>
+                            <div class="settings-action">
+                                <input type="text" id="input_site_name" placeholder="Nama Web Baru...">
+                                <button type="button" onclick="saveSiteName()">Simpan</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label style="font-size:11px; color:#aaa;">WALLPAPER</label>
+                            <div class="settings-action">
+                                <input type="file" id="input_wallpaper" accept="image/*" onchange="uploadWallpaper(event)">
+                            </div>
+                        </div>
+                        <div style="grid-column: span 2;">
+                            <label style="font-size:11px; color:#aaa;">WARNA TEMA (RGB MANUAL)</label>
+                            <div class="settings-action">
+                                <input type="color" id="input_color" onchange="changeThemeColor(this.value)" title="Pilih Warna">
+                                <button type="button" onclick="resetColorAuto()" style="background: #10b981;">Aktifkan Auto RGB</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="owner-panel" class="settings-box" style="display: none; border-color: #f59e0b; background: rgba(245, 158, 11, 0.1);">
+                    <h3 style="color: #fbbf24;">MANAJEMEN ADMIN (Khusus Owner)</h3>
+                    <div class="settings-action" style="margin-bottom: 15px;">
+                        <input type="text" id="new_admin_user" placeholder="Username Baru...">
+                        <input type="password" id="new_admin_pass" placeholder="Password Baru...">
+                        <select id="new_admin_role">
+                            <option value="admin">Admin</option>
+                            <option value="founder">Founder</option>
+                        </select>
+                        <button type="button" onclick="addNewAdmin()" style="background: #f59e0b;">Tambah</button>
+                    </div>
+                    <table class="admin-table" style="background: rgba(0,0,0,0.3);">
+                        <thead><tr><th>Username</th><th>Role</th><th>Aksi</th></tr></thead>
+                        <tbody id="admin-list-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+                    <p style="font-size: 13px; color: #aaa;">Total Pendaftar: <b id="total-pendaftar" style="color: var(--primary);">0</b></p>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Nama IC / IP</th>
+                            <th>Discord</th>
+                            <th>Status</th>
+                            <th style="text-align: center;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-tbody"></tbody>
+                </table>
+                <button type="button" class="btn-submit" onclick="logoutAdmin()" style="background: transparent; border: 1px solid #ff5f6d; color: #ff5f6d; margin-top: 20px;">LOGOUT ADMIN</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           KONFIGURASI & DATABASE
+           ========================================================= */
+        let adminList = JSON.parse(localStorage.getItem('airindo_admins'));
+        if (!adminList) {
+            adminList = [
+                { user: "admin", pass: "WL YIZZIB", role: "admin" },
+                { user: "reyxone", pass: "WL YIZZIB", role: "founder" },
+                { user: "yizzib", pass: "WL YIZZIB", role: "owner" }
+            ];
+            localStorage.setItem('airindo_admins', JSON.stringify(adminList));
+        }
+
+        if (!localStorage.getItem('airindo_db')) localStorage.setItem('airindo_db', JSON.stringify([]));
+        const getDB = () => JSON.parse(localStorage.getItem('airindo_db')) || [];
+        const saveDB = (data) => localStorage.setItem('airindo_db', JSON.stringify(data));
+
+        let currentIp = "127.0.0.1";
+        let autoColorInterval = null;
+        let isAutoColor = true;
+
+        /* =========================================================
+           1. SISTEM WARNA (AUTO RGB & MANUAL)
+           ========================================================= */
+        const colorPalette = [
+            { r: 250, g: 204, b: 21 }, // Kuning
+            { r: 34, g: 211, b: 238 }, // Cyan
+            { r: 236, g: 72, b: 153 }, // Pink
+            { r: 168, g: 85, b: 247 }, // Ungu
+            { r: 34, g: 197, b: 94 },  // Hijau
+            { r: 249, g: 115, b: 22 }  // Oranye
+        ];
+        let colorIdx = 0;
+
+        function applyColor(r, g, b) {
+            const hover = { r: Math.max(0, r - 30), g: Math.max(0, g - 30), b: Math.max(0, b - 30) };
+            document.documentElement.style.setProperty('--primary-rgb', `${r}, ${g}, ${b}`);
+            document.documentElement.style.setProperty('--primary-hover-rgb', `${hover.r}, ${hover.g}, ${hover.b}`);
+        }
+
+        function startAutoColor() {
+            if(autoColorInterval) clearInterval(autoColorInterval);
+            isAutoColor = true;
+            localStorage.removeItem('airindo_theme_color');
+            
+            autoColorInterval = setInterval(() => {
+                if(!isAutoColor) return;
+                const c = colorPalette[colorIdx];
+                applyColor(c.r, c.g, c.b);
+                colorIdx = (colorIdx + 1) % colorPalette.length;
+            }, 2000);
+        }
+
+        function changeThemeColor(hex) {
+            // Hentikan auto RGB
+            clearInterval(autoColorInterval);
+            isAutoColor = false;
+            localStorage.setItem('airindo_theme_color', hex);
+
+            // Konversi HEX ke RGB
+            let r = parseInt(hex.slice(1, 3), 16);
+            let g = parseInt(hex.slice(3, 5), 16);
+            let b = parseInt(hex.slice(5, 7), 16);
+            applyColor(r, g, b);
+            showNotif("SUKSES", "Warna tema berhasil diubah secara manual!");
+        }
+
+        function resetColorAuto() {
+            startAutoColor();
+            document.getElementById('input_color').value = "#facc15"; // Kembali ke kuning default
+            showNotif("SUKSES", "Mode Auto RGB diaktifkan kembali!");
+        }
+
+        /* =========================================================
+           2. LOAD SETTINGS & INIT
+           ========================================================= */
+        function loadSettings() {
+            // Nama Web
+            const savedName = localStorage.getItem('airindo_site_name') || 'AIR INDO';
+            document.getElementById('site-name-header').innerText = savedName;
+            document.getElementById('site-name-admin').innerText = savedName + ' PANEL';
+            document.title = savedName + ' - Whitelist';
+
+            // Wallpaper
+            const savedWallpaper = localStorage.getItem('airindo_wallpaper');
+            if (savedWallpaper) {
+                document.body.style.backgroundImage = `linear-gradient(rgba(10, 10, 10, 0.85), rgba(5, 5, 5, 0.95)), url('${savedWallpaper}')`;
+            }
+
+            // Warna
+            const savedColor = localStorage.getItem('airindo_theme_color');
+            if (savedColor) {
+                // Jika ada warna manual yang disimpan
+                isAutoCol">Memuat IP...</div>
                     </div>
                     <div class="ip-status" id="ip-status-box">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
